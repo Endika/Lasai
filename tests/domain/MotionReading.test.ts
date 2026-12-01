@@ -21,6 +21,20 @@ describe('createMotionReading', () => {
     expect(createMotionReading({ breathsPerMin: 10, bcgBpm: 999, quality: 0.6 }).bcgBpm).toBeNull()
   })
 
+  it('keeps a bcg bpm at the 30 and 240 limits and drops one just outside', () => {
+    const bcg = (bcgBpm: number | null | undefined) =>
+      createMotionReading({ breathsPerMin: 10, bcgBpm, quality: 0.6 }).bcgBpm
+    expect([bcg(30), bcg(240)]).toEqual([30, 240])
+    expect([bcg(29), bcg(241), bcg(NaN), bcg(Infinity), bcg(null), bcg(undefined)]).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ])
+  })
+
   it('clamps quality into 0..1', () => {
     expect(createMotionReading({ breathsPerMin: 10, quality: 1.5 }).quality).toBe(1)
     expect(createMotionReading({ breathsPerMin: 10, quality: -2 }).quality).toBe(0)
@@ -29,6 +43,12 @@ describe('createMotionReading', () => {
   it('rejects an implausible breathing rate', () => {
     expect(() => createMotionReading({ breathsPerMin: 0, quality: 0.5 })).toThrow()
     expect(() => createMotionReading({ breathsPerMin: 99, quality: 0.5 })).toThrow()
+  })
+
+  it('accepts 1 and 60 breaths/min and rejects 61', () => {
+    expect(createMotionReading({ breathsPerMin: 1, quality: 0.5 }).breathsPerMin).toBe(1)
+    expect(createMotionReading({ breathsPerMin: 60, quality: 0.5 }).breathsPerMin).toBe(60)
+    expect(() => createMotionReading({ breathsPerMin: 61, quality: 0.5 })).toThrow()
   })
 
   it('honours an explicit id and timestamp', () => {

@@ -31,6 +31,11 @@ describe('BreathingPattern data', () => {
     expect(BREATHING_PATTERNS.map((p) => p.id)).toEqual(['box', 'four-seven-eight'])
   })
 
+  it('throws on an unknown id', () => {
+    // @ts-expect-error testing the runtime guard on an invalid pattern id
+    expect(() => getBreathingPattern('nope')).toThrow(/unknown id "nope"/)
+  })
+
   it('guards unknown ids', () => {
     expect(isBreathingPatternId('box')).toBe(true)
     expect(isBreathingPatternId('nope')).toBe(false)

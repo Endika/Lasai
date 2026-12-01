@@ -55,11 +55,9 @@ export class DeviceMotionSource implements IMotionSource {
     this.cb = onSample
 
     const handler = (e: DeviceMotionEvent): void => {
-      // Derive the rate from the reported interval (s) the first time we see one.
-      if (e.interval && e.interval > 0) {
-        const hz = 1 / e.interval
-        if (Number.isFinite(hz) && hz > 0) this.rate = hz
-      }
+      // A missing, zero or negative interval gives a non-finite or non-positive rate: ignored.
+      const hz = 1 / e.interval
+      if (Number.isFinite(hz) && hz > 0) this.rate = hz
 
       const acc = e.acceleration ?? e.accelerationIncludingGravity
       if (!acc) return

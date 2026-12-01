@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { DeviceMotionSource } from '@/infrastructure/motion/DeviceMotionSource'
-import type { MotionSample } from '@/domain/motion/dsp'
+import type { IMotionSource } from '@/infrastructure/motion/IMotionSource'
+
+type MotionSample = Parameters<Parameters<IMotionSource['start']>[0]>[0]
 
 /**
  * jsdom has no real DeviceMotion. We exercise the adapter by dispatching plain
@@ -17,6 +19,7 @@ describe('DeviceMotionSource', () => {
   let removeSpy: ReturnType<typeof vi.spyOn>
 
   beforeEach(() => {
+    delete (globalThis as { DeviceMotionEvent?: unknown }).DeviceMotionEvent
     addSpy = vi.spyOn(window, 'addEventListener')
     removeSpy = vi.spyOn(window, 'removeEventListener')
   })
@@ -34,7 +37,7 @@ describe('DeviceMotionSource', () => {
 
     window.dispatchEvent(
       motionEvent({
-        interval: 0.02, // 50 Hz
+        interval: 0.01, // 100 Hz
         acceleration: { x: 0.1, y: 0.2, z: 0.3 } as DeviceMotionEventAcceleration,
         accelerationIncludingGravity: { x: 9, y: 9, z: 9 } as DeviceMotionEventAcceleration,
       }),
@@ -43,7 +46,7 @@ describe('DeviceMotionSource', () => {
     expect(received).toHaveLength(1)
     expect(received[0]?.x).toBeCloseTo(0.1)
     expect(received[0]?.z).toBeCloseTo(0.3)
-    expect(src.fps()).toBeCloseTo(50)
+    expect(src.fps()).toBeCloseTo(100)
     src.stop()
   })
 
@@ -83,10 +86,77 @@ describe('DeviceMotionSource', () => {
     expect(received).toEqual([])
   })
 
-  it('reports no permission needed when DeviceMotionEvent.requestPermission is absent', () => {
-    ;(globalThis as { DeviceMotionEvent?: unknown }).DeviceMotionEvent = function () {}
+  it('needs no permission and grants at once without DeviceMotionEvent or its requestPermission', async () => {
     const src = new DeviceMotionSource()
     expect(src.needsPermission()).toBe(false)
+    await expect(src.requestPermission()).resolves.toBe('granted')
+
+    ;(globalThis as { DeviceMotionEvent?: unknown }).DeviceMotionEvent = function () {}
+    expect(src.needsPermission()).toBe(false)
+    await expect(src.requestPermission()).resolves.toBe('granted')
+  })
+
+  it('keeps the default rate when the interval is missing, zero, negative or infinite', async () => {
+    const src = new DeviceMotionSource()
+    const defaultFps = src.fps()
+    await src.start(() => {})
+    for (const interval of [undefined, 0, -0.02, Infinity, 1e-320]) {
+      window.dispatchEvent(motionEvent({ interval }))
+      expect(src.fps()).toBe(defaultFps)
+    }
+    src.stop()
+  })
+
+  it('emits nothing and raises no error when the event carries no acceleration at all', async () => {
+    const src = new DeviceMotionSource()
+    const received: MotionSample[] = []
+    const errors: unknown[] = []
+    const onError = (e: ErrorEvent): void => {
+      e.preventDefault()
+      errors.push(e.error)
+    }
+    window.addEventListener('error', onError)
+    await src.start((s) => received.push(s))
+    window.dispatchEvent(motionEvent({ acceleration: null, accelerationIncludingGravity: null }))
+    window.removeEventListener('error', onError)
+    expect(received).toEqual([])
+    expect(errors).toEqual([])
+    src.stop()
+  })
+
+  it('emits 0 for acceleration axes the platform reports as null', async () => {
+    const src = new DeviceMotionSource()
+    const received: MotionSample[] = []
+    await src.start((s) => received.push(s))
+    window.dispatchEvent(
+      motionEvent({
+        acceleration: { x: null, y: null, z: null } as DeviceMotionEventAcceleration,
+      }),
+    )
+    expect(received.map(({ x, y, z }) => [x, y, z])).toEqual([[0, 0, 0]])
+    src.stop()
+  })
+
+  it('ignores an event delivered to a stopped source', async () => {
+    const src = new DeviceMotionSource()
+    await src.start(() => {})
+    const handler = addSpy.mock.calls.find((call: unknown[]) => call[0] === 'devicemotion')![1] as (
+      e: DeviceMotionEvent,
+    ) => void
+    src.stop()
+    expect(() =>
+      handler(motionEvent({ acceleration: { x: 1, y: 1, z: 1 } as DeviceMotionEventAcceleration })),
+    ).not.toThrow()
+  })
+
+  it('removes the listener once: stopping a stopped or never-started source does nothing', async () => {
+    const src = new DeviceMotionSource()
+    src.stop()
+    expect(removeSpy).not.toHaveBeenCalled()
+    await src.start(() => {})
+    src.stop()
+    src.stop()
+    expect(removeSpy).toHaveBeenCalledTimes(1)
   })
 
   it('detects the iOS permission API and forwards granted/denied', async () => {

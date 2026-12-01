@@ -41,5 +41,6 @@ describe('buildBreathCues', () => {
 
   it('returns no cues for a non-positive duration', () => {
     expect(buildBreathCues('box', 0)).toEqual([])
+    expect(buildBreathCues('box', -5)).toEqual([])
   })
 })

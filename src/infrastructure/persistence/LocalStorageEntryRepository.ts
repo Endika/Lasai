@@ -9,16 +9,12 @@ import {
   parseEntryStore,
   type EntryStore,
 } from '@/infrastructure/persistence/EntrySnapshotSchema'
+import { capNewest } from '@/infrastructure/persistence/capNewest'
 import { SCHEMA_VERSION } from '@/infrastructure/persistence/schemaVersion'
 
 export const ENTRY_STORE_KEY = 'lasai.entries.v1'
 /** Newest-N cap per list, to bound localStorage growth. */
 export const ENTRY_LIST_CAP = 500
-
-/** Keep the newest `cap` items, assuming `items` is ordered oldest -> newest. */
-function capNewest<T>(items: T[], cap: number): T[] {
-  return items.length > cap ? items.slice(items.length - cap) : items
-}
 
 /**
  * Local-only repository: a single JSON blob under one key, zod-validated on
@@ -31,6 +27,7 @@ export class LocalStorageEntryRepository implements IEntryRepository {
   private read(): EntryStore {
     try {
       const raw = this.storage.getItem(ENTRY_STORE_KEY)
+      // Stryker disable next-line ConditionalExpression: JSON.parse(null) is null, which parseEntryStore maps to the empty store too
       if (!raw) return emptyStore()
       return parseEntryStore(JSON.parse(raw))
     } catch {
