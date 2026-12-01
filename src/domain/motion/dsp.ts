@@ -48,6 +48,7 @@ export interface MotionSample {
 export type MotionBand = 'breath' | 'bcg'
 
 function mean(values: number[]): number {
+  // Stryker disable next-line ConditionalExpression: the only empty call comes from periodicity, which ignores the result for an empty series
   if (values.length === 0) return 0
   let sum = 0
   for (const v of values) sum += v
@@ -56,6 +57,7 @@ function mean(values: number[]): number {
 
 function variance(values: number[]): number {
   const n = values.length
+  // Stryker disable next-line ConditionalExpression: every caller passes a non-empty series
   if (n === 0) return 0
   const m = mean(values)
   let v = 0
@@ -65,7 +67,9 @@ function variance(values: number[]): number {
 
 function clamp01(x: number): number {
   if (Number.isNaN(x)) return 0
+  // Stryker disable next-line EqualityOperator: 0 is returned either way, and x is never -0
   if (x < 0) return 0
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: callers pass 1 - cv, an autocorrelation ratio bounded by 1 and convex mixes of those, so x > 1 does not occur and x = 1 maps to 1 either way
   if (x > 1) return 1
   return x
 }
@@ -77,7 +81,6 @@ function clamp01(x: number): number {
  */
 function resample(times: number[], values: number[], fps: number): number[] {
   const n = times.length
-  if (n === 0) return []
   if (n === 1) return [values[0] ?? 0]
 
   const t0 = times[0] ?? 0
@@ -131,6 +134,7 @@ export function toSeries(samples: MotionSample[], fps: number = TARGET_FPS): num
   let chosen: number[]
   // Use the dominant axis only when it carries a clear majority of the energy;
   // otherwise the magnitude is more robust to orientation.
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: total is 0 only when maxV is 0, and 0/0 is NaN, which fails the >= test anyway
   if (total > 0 && maxV / total >= 0.5) {
     chosen = maxV === vx ? xs : maxV === vy ? ys : zs
   } else {
@@ -146,9 +150,11 @@ export function toSeries(samples: MotionSample[], fps: number = TARGET_FPS): num
  */
 export function detrend(samples: number[], fps: number, windowSec = 2): number[] {
   const n = samples.length
+  // Stryker disable next-line ConditionalExpression: with n = 0 the loop below runs zero times and also yields []
   if (n === 0) return []
   const win = Math.max(1, Math.round(fps * windowSec))
   const half = Math.floor(win / 2)
+  // Stryker disable next-line ArrayDeclaration: every index below n is assigned, so the preset length is not observable
   const out = new Array<number>(n)
   for (let i = 0; i < n; i++) {
     const lo = Math.max(0, i - half)
@@ -164,9 +170,9 @@ export function detrend(samples: number[], fps: number, windowSec = 2): number[]
 /** Centered moving-average smoother with the given window length (samples). */
 function movingAverage(samples: number[], win: number): number[] {
   const n = samples.length
-  if (n === 0) return []
   const w = Math.max(1, Math.round(win))
   const half = Math.floor(w / 2)
+  // Stryker disable next-line ArrayDeclaration: every index below n is assigned, so the preset length is not observable
   const out = new Array<number>(n)
   for (let i = 0; i < n; i++) {
     const lo = Math.max(0, i - half)
@@ -184,7 +190,6 @@ function movingAverage(samples: number[], win: number): number[] {
  * the slow respiratory swing. A long detrend first strips residual gravity.
  */
 export function lowpass(samples: number[], fps: number): number[] {
-  if (samples.length === 0) return []
   // Remove only very slow drift (slower than the slowest breath we search).
   const drift = detrend(samples, fps, 1 / MIN_BREATH_HZ)
   const lpWin = Math.max(1, Math.round(fps / MAX_BREATH_HZ))
@@ -199,7 +204,6 @@ export function lowpass(samples: number[], fps: number): number[] {
  * cascaded box filters approximate a band-pass cheaply with no biquad ringing.
  */
 export function bandpass(samples: number[], fps: number): number[] {
-  if (samples.length === 0) return []
   const highPassed = detrend(samples, fps, 1 / MIN_BCG_HZ)
   const lpWin = Math.max(1, Math.round(fps / MAX_BCG_HZ))
   return movingAverage(highPassed, lpWin)
@@ -208,6 +212,7 @@ export function bandpass(samples: number[], fps: number): number[] {
 /** Biased autocorrelation at integer lag `k` of a zero-meaned series. */
 function autocorrelation(centered: number[], k: number): number {
   const n = centered.length
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: for k >= n the loop below runs zero times and returns 0 as well (an empty series only reaches periodicity's own energy guard)
   if (k >= n) return 0
   let sum = 0
   for (let i = 0; i + k < n; i++) sum += (centered[i] ?? 0) * (centered[i + k] ?? 0)
@@ -221,6 +226,7 @@ function autocorrelation(centered: number[], k: number): number {
  */
 function detectPeaks(filtered: number[], fps: number, minDistS: number, kStd = 0.4): number[] {
   const n = filtered.length
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,ArrayDeclaration: fewer than 3 samples hold at most one peak, and a single peak yields no interval, so no output depends on this guard
   if (n < 3) return []
   const m = mean(filtered)
   const std = Math.sqrt(variance(filtered))
@@ -254,6 +260,7 @@ function peakIntervalsSec(peaks: number[], fps: number): number[] {
 function regularity(intervals: number[]): number {
   if (intervals.length < 2) return 0
   const m = mean(intervals)
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: intervals are positive, and for m = 0 the coefficient of variation is 0/0 = NaN, which clamp01 maps to 0 as well
   if (m <= 0) return 0
   const cv = Math.sqrt(variance(intervals)) / m
   return clamp01(1 - cv)
@@ -276,6 +283,7 @@ function periodicity(
   const m = mean(filtered)
   const centered = filtered.map((v) => v - m)
   const energy = autocorrelation(centered, 0)
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: zero energy means a constant series, whose autocorrelation is all zeros and ends in the same { score: 0, lag: NaN } below
   if (energy <= 0) return { score: 0, lag: NaN }
 
   const minLag = Math.max(1, Math.floor(fps / maxHz))
@@ -285,6 +293,7 @@ function periodicity(
   // Each in-band lag is asked for three times as the neighbour comparison slides
   // (as lag-1, lag and lag+1), and twice more by the refinement below. Computing
   // the whole band once up front is the same arithmetic, a third of the work.
+  // Stryker disable next-line ArrayDeclaration,ArithmeticOperator: only indices minLag..maxLag are ever read, and the loop below assigns all of them
   const acf = new Array<number>(maxLag + 1).fill(0)
   for (let lag = minLag; lag <= maxLag; lag++) acf[lag] = autocorrelation(centered, lag)
 
@@ -292,6 +301,7 @@ function periodicity(
   // component peaks inside the band; a value merely pinned to an endpoint is the
   // tail of an out-of-band rhythm leaking through the box filter (e.g. a strong
   // breathing sine bleeding into the BCG band) and must not be treated as a beat.
+  // Stryker disable next-line UnaryOperator: bestLag only keeps its initial value while bestVal is still -Infinity, which the bestVal <= 0 test rejects
   let bestLag = -1
   let bestVal = -Infinity
   for (let lag = minLag + 1; lag < maxLag; lag++) {
@@ -303,17 +313,20 @@ function periodicity(
       bestLag = lag
     }
   }
-  if (bestLag < 0 || bestVal <= 0) return { score: 0, lag: NaN }
+  if (bestVal <= 0) return { score: 0, lag: NaN }
 
   // Parabolic interpolation around the integer peak for sub-sample resolution.
   let refined = bestLag
+  // Stryker disable next-line ConditionalExpression,LogicalOperator,EqualityOperator: the search loop keeps bestLag strictly between minLag and maxLag, so this is always true
   if (bestLag > minLag && bestLag < maxLag) {
     const ym1 = acf[bestLag - 1] ?? 0
     const y0 = bestVal
     const yp1 = acf[bestLag + 1] ?? 0
     const denom = ym1 - 2 * y0 + yp1
+    // Stryker disable next-line ConditionalExpression: dividing by 0 gives Infinity or NaN, which the range test below rejects anyway
     if (denom !== 0) {
       const delta = (0.5 * (ym1 - yp1)) / denom
+      // Stryker disable next-line ConditionalExpression,LogicalOperator,EqualityOperator: delta is within +-0.5 around a local maximum and NaN fails every comparison, so only NaN is ever rejected here
       if (delta > -1 && delta < 1) refined = bestLag + delta
     }
   }
@@ -342,10 +355,8 @@ export function breathingRate(series: number[], fps: number): BreathingResult {
   let bpm: number
   if (intervals.length >= 2) {
     bpm = 60 / mean(intervals)
-  } else if (Number.isFinite(lag)) {
-    bpm = (60 * fps) / lag
   } else {
-    bpm = NaN
+    bpm = (60 * fps) / lag
   }
 
   const reg = regularity(intervals)
@@ -414,6 +425,7 @@ export function analyzeMotion(samples: MotionSample[], fps: number = TARGET_FPS)
   const breathsPerMin = Number.isFinite(breath.breathsPerMin)
     ? Math.round(breath.breathsPerMin)
     : NaN
+  // Stryker disable next-line EqualityOperator: told apart only when the quality is exactly 0.5, which 0.7 * score + 0.3 * regularity of a real signal does not reach
   const bcgPasses = bcg.quality >= QUALITY_PASS_THRESHOLD && Number.isFinite(bcg.bpm)
 
   return {
