@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { InMemoryEntryRepository } from '@/infrastructure/persistence/InMemoryEntryRepository'
 import { SubmitCheckInHandler } from '@/application/handlers/SubmitCheckInHandler'
 import { LogCalmSessionHandler } from '@/application/handlers/LogCalmSessionHandler'
@@ -115,6 +115,13 @@ describe('SaveHeartReadingHandler', () => {
     expect((await repo.listReadings())[0]?.id).toBe(reading.id)
   })
 
+  it('does not read the stored history when there is no rmssd to band', async () => {
+    const repo = new InMemoryEntryRepository()
+    const listReadings = vi.spyOn(repo, 'listReadings')
+    await new SaveHeartReadingHandler(repo).execute({ bpm: 72, rmssd: null, quality: 'fair' })
+    expect(listReadings).not.toHaveBeenCalled()
+  })
+
   it('derives a stress band from rmssd via coarse absolute bands for a new user', async () => {
     const repo = new InMemoryEntryRepository()
     const reading = await new SaveHeartReadingHandler(repo).execute({
@@ -176,44 +183,45 @@ describe('SaveMotionReadingHandler', () => {
 })
 
 describe('GetHistoryHandler', () => {
-  it('returns check-ins + sessions newest-first and a chronological trend', async () => {
+  it('returns every list newest-first and a chronological trend whatever the stored order', async () => {
     const repo = new InMemoryEntryRepository()
+    // Stored middle, newest, oldest: neither ascending nor descending.
+    const days = ['2026-06-02', '2026-06-03', '2026-06-01']
+    const stamp = (day: string): string => `${day}T08:00:00.000Z`
     const submit = new SubmitCheckInHandler(repo)
-    await submit.execute({ answers: ANSWERS, now: '2026-06-01T08:00:00.000Z' }) // score 24
-    await submit.execute({ answers: new Array(10).fill(0), now: '2026-06-03T08:00:00.000Z' }) // score 16
-    await new LogCalmSessionHandler(repo).execute({
-      pattern: 'box',
-      durationSec: 60,
-      now: '2026-06-02T08:00:00.000Z',
-    })
-    await new SaveHeartReadingHandler(repo).execute({
-      bpm: 70,
-      rmssd: 45,
-      quality: 'good',
-      now: '2026-06-02T09:00:00.000Z',
-    })
-    await new SaveMotionReadingHandler(repo).execute({
-      breathsPerMin: 12,
-      bcgBpm: 62,
-      quality: 0.7,
-      now: '2026-06-02T10:00:00.000Z',
-    })
+    for (const day of days) {
+      const answers = day === '2026-06-03' ? new Array(10).fill(0) : ANSWERS
+      await submit.execute({ answers, now: stamp(day) }) // score 24, or 16 on the 3rd
+      await new LogCalmSessionHandler(repo).execute({
+        pattern: 'box',
+        durationSec: 60,
+        now: stamp(day),
+      })
+      await new SaveHeartReadingHandler(repo).execute({
+        bpm: 70,
+        rmssd: 45,
+        quality: 'good',
+        now: stamp(day),
+      })
+      await new SaveMotionReadingHandler(repo).execute({
+        breathsPerMin: 12,
+        bcgBpm: 62,
+        quality: 0.7,
+        now: stamp(day),
+      })
+    }
 
     const history = await new GetHistoryHandler(repo).execute()
 
-    expect(history.checkIns.map((c) => c.createdAt)).toEqual([
-      '2026-06-03T08:00:00.000Z',
-      '2026-06-01T08:00:00.000Z',
-    ])
-    expect(history.sessions).toHaveLength(1)
-    expect(history.readings).toHaveLength(1)
-    expect(history.readings[0]?.bpm).toBe(70)
-    expect(history.motionReadings).toHaveLength(1)
-    expect(history.motionReadings[0]?.breathsPerMin).toBe(12)
-    expect(history.motionReadings[0]?.bcgBpm).toBe(62)
+    const newestFirst = ['2026-06-03', '2026-06-02', '2026-06-01'].map(stamp)
+    expect(history.checkIns.map((c) => c.createdAt)).toEqual(newestFirst)
+    expect(history.sessions.map((c) => c.createdAt)).toEqual(newestFirst)
+    expect(history.readings.map((c) => c.createdAt)).toEqual(newestFirst)
+    expect(history.motionReadings.map((c) => c.createdAt)).toEqual(newestFirst)
     // Trend is oldest -> newest, one point per check-in, with the date only.
     expect(history.trend).toEqual([
       { date: '2026-06-01', score: 24 },
+      { date: '2026-06-02', score: 24 },
       { date: '2026-06-03', score: 16 },
     ])
   })

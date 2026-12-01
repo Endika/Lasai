@@ -4,11 +4,8 @@ import type { JournalEntry } from '@/domain/entities/JournalEntry'
 import type { CalmSession } from '@/domain/entities/CalmSession'
 import type { HeartReading } from '@/domain/entities/HeartReading'
 import type { MotionReading } from '@/domain/entities/MotionReading'
+import { capNewest } from '@/infrastructure/persistence/capNewest'
 import { ENTRY_LIST_CAP } from '@/infrastructure/persistence/LocalStorageEntryRepository'
-
-function capNewest<T>(items: T[], cap: number): T[] {
-  return items.length > cap ? items.slice(items.length - cap) : items
-}
 
 /**
  * Faithful in-memory fake of the local repository, including the newest-N cap,

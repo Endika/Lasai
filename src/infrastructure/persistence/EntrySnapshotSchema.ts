@@ -50,21 +50,15 @@ export const MotionReadingSchema = z.object({
   quality: z.number().min(0).max(1),
 })
 
-/**
- * Top-level stored shape. Every list is independently tolerant: a single
- * corrupt element is dropped (catch → never via per-item parsing in the repo),
- * and a wholly invalid blob falls back to empty defaults.
- */
-export const EntryStoreSchema = z.object({
-  checkIns: z.array(CheckInSchema).default([]),
-  journal: z.array(JournalEntrySchema).default([]),
-  sessions: z.array(CalmSessionSchema).default([]),
-  readings: z.array(HeartReadingSchema).default([]),
-  motionReadings: z.array(MotionReadingSchema).default([]),
-  _schemaVersion: z.number().int().default(SCHEMA_VERSION),
-})
-
-export type EntryStore = z.infer<typeof EntryStoreSchema>
+/** Top-level stored shape: one list per entry kind plus the schema generation. */
+export interface EntryStore {
+  checkIns: CheckIn[]
+  journal: JournalEntry[]
+  sessions: CalmSession[]
+  readings: HeartReading[]
+  motionReadings: MotionReading[]
+  _schemaVersion: number
+}
 
 export function emptyStore(): EntryStore {
   return {
@@ -83,6 +77,7 @@ export function emptyStore(): EntryStore {
  * blob, individual malformed items are dropped so one bad record never wipes the rest.
  */
 export function parseEntryStore(raw: unknown): EntryStore {
+  // Stryker disable next-line ConditionalExpression: a primitive has no fields, so it parses to the same empty store
   if (raw === null || typeof raw !== 'object') return emptyStore()
   const obj = raw as Record<string, unknown>
   return {

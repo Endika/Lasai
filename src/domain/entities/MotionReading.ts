@@ -45,11 +45,8 @@ export function createMotionReading(input: CreateMotionReadingInput): MotionRead
     )
   }
 
-  let bcgBpm: number | null = null
-  if (input.bcgBpm != null && Number.isFinite(input.bcgBpm)) {
-    const rounded = Math.round(input.bcgBpm)
-    if (rounded >= MIN_BCG && rounded <= MAX_BCG) bcgBpm = rounded
-  }
+  const roundedBcg = Math.round(input.bcgBpm ?? NaN)
+  const bcgBpm = roundedBcg >= MIN_BCG && roundedBcg <= MAX_BCG ? roundedBcg : null
 
   const quality = Number.isFinite(input.quality) ? Math.min(1, Math.max(0, input.quality)) : 0
 

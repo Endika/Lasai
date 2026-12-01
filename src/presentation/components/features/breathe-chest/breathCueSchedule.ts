@@ -28,17 +28,20 @@ export interface BreathCue {
  * this list, and it is directly unit-testable.
  */
 export function buildBreathCues(id: BreathingPatternId, totalSec: number): BreathCue[] {
-  if (totalSec <= 0) return []
   const slices = cycleSlices(id)
+  // Stryker disable next-line ConditionalExpression,ArrayDeclaration: unreachable for a typed pattern id, it only stops a modulo by zero below
   if (slices.length === 0) return []
   const cycle = cycleDurationSec(id)
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,ArrayDeclaration: no shipped pattern has a zero-length cycle; a guard against freezing on one
   if (cycle <= 0) return []
 
   const cues: BreathCue[] = []
   let at = 0
   let i = 0
   // Guard against pathological loops; a session is bounded so this is generous.
+  // Stryker disable next-line ArithmeticOperator,MethodExpression: the bound never binds for a valid pattern
   const maxCues = Math.ceil((totalSec / cycle) * slices.length) + slices.length + 1
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,LogicalOperator: the bound never binds for a valid pattern
   while (at < totalSec && cues.length < maxCues) {
     const slice = slices[i % slices.length]!
     const remaining = totalSec - at

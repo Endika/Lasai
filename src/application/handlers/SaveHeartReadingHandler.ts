@@ -20,9 +20,11 @@ export class SaveHeartReadingHandler {
 
     let stressBand = null
     if (parsed.rmssd !== null) {
+      // Stryker disable MethodExpression,ConditionalExpression: the filter only narrows the type, stressBandFromRmssd drops non-finite history values itself
       const history = (await this.repo.listReadings())
         .map((r) => r.rmssd)
         .filter((v): v is number => v !== null)
+      // Stryker restore MethodExpression,ConditionalExpression
       stressBand = stressBandFromRmssd(parsed.rmssd, history)
     }
 

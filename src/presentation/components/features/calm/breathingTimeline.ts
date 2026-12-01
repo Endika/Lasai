@@ -53,7 +53,7 @@ export function pacerAt(id: BreathingPatternId, elapsedSec: number): PacerState 
 
   let active = slices[slices.length - 1] as PhaseSlice
   for (const s of slices) {
-    if (within >= s.startSec && within < s.startSec + s.durationSec) {
+    if (within < s.startSec + s.durationSec) {
       active = s
       break
     }

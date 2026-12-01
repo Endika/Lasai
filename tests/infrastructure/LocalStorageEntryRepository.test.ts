@@ -222,6 +222,7 @@ describe('LocalStorageEntryRepository', () => {
       ],
       _schemaVersion: 3,
     }
+    expect(ENTRY_STORE_KEY).toBe('lasai.entries.v1')
     window.localStorage.setItem(ENTRY_STORE_KEY, JSON.stringify(snapshot))
 
     expect(await repo.listCheckIns()).toEqual(snapshot.checkIns)

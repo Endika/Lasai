@@ -27,7 +27,9 @@ describe('createJournalEntry', () => {
     expect(j.checkInId).toBeNull()
   })
 
-  it('rejects empty and over-long text', () => {
+  it('accepts text of 1 and 1000 chars and rejects empty and 1001', () => {
+    expect(createJournalEntry({ text: 'x' }).text).toBe('x')
+    expect(createJournalEntry({ text: 'x'.repeat(1000) }).text).toHaveLength(1000)
     expect(() => createJournalEntry({ text: '   ' })).toThrow()
     expect(() => createJournalEntry({ text: 'x'.repeat(1001) })).toThrow()
   })
@@ -45,5 +47,10 @@ describe('createCalmSession', () => {
     expect(() => createCalmSession({ pattern: 'nope', durationSec: 60 })).toThrow()
     expect(() => createCalmSession({ pattern: 'box', durationSec: 0 })).toThrow()
     expect(() => createCalmSession({ pattern: 'box', durationSec: 1.5 })).toThrow()
+  })
+
+  it('bounds the duration at one hour inclusive', () => {
+    expect(createCalmSession({ pattern: 'box', durationSec: 3600 }).durationSec).toBe(3600)
+    expect(() => createCalmSession({ pattern: 'box', durationSec: 3601 })).toThrow()
   })
 })

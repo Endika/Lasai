@@ -40,7 +40,8 @@ export function createHeartReading(input: CreateHeartReadingInput): HeartReading
     throw new Error(`HeartReading: bpm must be a finite value in ${MIN_BPM}..${MAX_BPM}`)
   }
 
-  const rmssd = input.rmssd != null && Number.isFinite(input.rmssd) ? input.rmssd : null
+  const rawRmssd = input.rmssd ?? NaN
+  const rmssd = Number.isFinite(rawRmssd) ? rawRmssd : null
   // A band only makes sense when it was derived from a real RMSSD.
   const stressBand = rmssd !== null ? (input.stressBand ?? null) : null
 
