@@ -21,3 +21,7 @@ Thumbs.db
 *.local
 
 docs/superpowers/
+
+# Mutation testing scratch.
+.stryker-tmp/
+reports/
