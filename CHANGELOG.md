@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.4](https://github.com/Endika/Lasai/compare/v0.14.3...v0.14.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump glob override to 14 and cross-spawn to 7.1 ([98ddabb](https://github.com/Endika/Lasai/commit/98ddabb8cf2bb0776deb10d002b97da2796d1542))
+
 ## [0.14.3](https://github.com/Endika/Lasai/compare/v0.14.2...v0.14.3) (2026-11-23)
 
 
