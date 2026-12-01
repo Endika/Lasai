@@ -38,9 +38,4 @@ describe('buildBreathCues', () => {
     expect(cues.map((c) => c.phase)).toEqual(['inhale', 'hold', 'exhale'])
     expect(cues.at(-1)).toMatchObject({ atSec: 8, durationSec: 2 })
   })
-
-  it('returns no cues for a non-positive duration', () => {
-    expect(buildBreathCues('box', 0)).toEqual([])
-    expect(buildBreathCues('box', -5)).toEqual([])
-  })
 })

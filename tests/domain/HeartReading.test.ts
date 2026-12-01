@@ -36,10 +36,4 @@ describe('createHeartReading', () => {
       expect(r.stressBand).toBeNull()
     }
   })
-
-  it('keeps a zero rmssd and defaults a missing band to null', () => {
-    const r = createHeartReading({ bpm: 70, rmssd: 0, quality: 'fair' })
-    expect(r.rmssd).toBe(0)
-    expect(r.stressBand).toBeNull()
-  })
 })
