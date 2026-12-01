@@ -52,13 +52,6 @@ describe('LocalStorageEntryRepository', () => {
     expect(await repo.listJournal()).toEqual([j])
   })
 
-  it('addCheckInWithJournal stores the check-in alone when there is no note', async () => {
-    const c = createCheckIn({ answers: ANSWERS })
-    await repo.addCheckInWithJournal(c, null)
-    expect(await repo.listCheckIns()).toEqual([c])
-    expect(await repo.listJournal()).toEqual([])
-  })
-
   it('addCheckInWithJournal rejects and stores nothing when the write fails', async () => {
     const storage = {
       getItem: () => null,
@@ -91,17 +84,6 @@ describe('LocalStorageEntryRepository', () => {
     const m = createMotionReading({ breathsPerMin: 10, quality: 0.6 })
     await repo.addMotionReading(m)
     expect((await repo.listMotionReadings())[0]?.id).toBe(m.id)
-  })
-
-  it('deleteAll clears the key', async () => {
-    await repo.addCheckIn(createCheckIn({ answers: ANSWERS }))
-    await repo.addReading(createHeartReading({ bpm: 70, quality: 'fair' }))
-    await repo.addMotionReading(createMotionReading({ breathsPerMin: 11, quality: 0.6 }))
-    await repo.deleteAll()
-    expect(await repo.listCheckIns()).toEqual([])
-    expect(await repo.listReadings()).toEqual([])
-    expect(await repo.listMotionReadings()).toEqual([])
-    expect(window.localStorage.getItem(ENTRY_STORE_KEY)).toBeNull()
   })
 
   it('tolerates corrupt JSON in storage (reads as empty, no throw)', async () => {

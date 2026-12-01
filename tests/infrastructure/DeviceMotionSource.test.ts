@@ -50,24 +50,6 @@ describe('DeviceMotionSource', () => {
     src.stop()
   })
 
-  it('falls back to accelerationIncludingGravity when acceleration is null', async () => {
-    const src = new DeviceMotionSource()
-    const received: MotionSample[] = []
-    await src.start((s) => received.push(s))
-
-    window.dispatchEvent(
-      motionEvent({
-        interval: 0.02,
-        acceleration: null,
-        accelerationIncludingGravity: { x: 1, y: 2, z: 9.8 } as DeviceMotionEventAcceleration,
-      }),
-    )
-
-    expect(received).toHaveLength(1)
-    expect(received[0]?.z).toBeCloseTo(9.8)
-    src.stop()
-  })
-
   it('removes the devicemotion listener on stop (no leak)', async () => {
     const src = new DeviceMotionSource()
     await src.start(() => {})

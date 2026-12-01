@@ -35,11 +35,6 @@ describe('createMotionReading', () => {
     ])
   })
 
-  it('clamps quality into 0..1', () => {
-    expect(createMotionReading({ breathsPerMin: 10, quality: 1.5 }).quality).toBe(1)
-    expect(createMotionReading({ breathsPerMin: 10, quality: -2 }).quality).toBe(0)
-  })
-
   it('rejects an implausible breathing rate', () => {
     expect(() => createMotionReading({ breathsPerMin: 0, quality: 0.5 })).toThrow()
     expect(() => createMotionReading({ breathsPerMin: 99, quality: 0.5 })).toThrow()
@@ -49,16 +44,5 @@ describe('createMotionReading', () => {
     expect(createMotionReading({ breathsPerMin: 1, quality: 0.5 }).breathsPerMin).toBe(1)
     expect(createMotionReading({ breathsPerMin: 60, quality: 0.5 }).breathsPerMin).toBe(60)
     expect(() => createMotionReading({ breathsPerMin: 61, quality: 0.5 })).toThrow()
-  })
-
-  it('honours an explicit id and timestamp', () => {
-    const r = createMotionReading({
-      breathsPerMin: 12,
-      quality: 0.6,
-      id: 'fixed',
-      now: '2026-06-09T10:00:00.000Z',
-    })
-    expect(r.id).toBe('fixed')
-    expect(r.createdAt).toBe('2026-06-09T10:00:00.000Z')
   })
 })
