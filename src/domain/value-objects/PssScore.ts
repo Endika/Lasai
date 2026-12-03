@@ -9,8 +9,8 @@
  * Faithful to the original instrument; provided for self-reflection, not diagnosis.
  */
 export const PSS_ITEM_COUNT = 10
-export const PSS_MIN_ANSWER = 0
-export const PSS_MAX_ANSWER = 4
+const PSS_MIN_ANSWER = 0
+const PSS_MAX_ANSWER = 4
 
 /** Zero-based indices of the positively-worded, reverse-scored items (Q4, Q5, Q7, Q8). */
 export const PSS_REVERSE_INDICES = [3, 4, 6, 7] as const

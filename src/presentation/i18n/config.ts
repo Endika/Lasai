@@ -25,5 +25,3 @@ void i18n
     interpolation: { escapeValue: false },
     detection: { order: ['localStorage', 'navigator'], caches: ['localStorage'] },
   })
-
-export default i18n

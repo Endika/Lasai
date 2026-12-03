@@ -12,11 +12,11 @@
  */
 
 /** Heart-rate search band, in Hz. 0.7 Hz ≈ 42 bpm, 4 Hz = 240 bpm. */
-export const MIN_HR_HZ = 0.7
-export const MAX_HR_HZ = 4
+const MIN_HR_HZ = 0.7
+const MAX_HR_HZ = 4
 
 /** Minimum spacing between detected peaks (s). ~0.3 s caps HR at 200 bpm. */
-export const MIN_PEAK_DISTANCE_S = 0.3
+const MIN_PEAK_DISTANCE_S = 0.3
 
 /** Quality score below which a reading must be rejected (never faked). */
 export const QUALITY_PASS_THRESHOLD = 0.5
@@ -316,16 +316,16 @@ export function analyzeWindow(samples: number[], fps: number): WindowAnalysis {
 // ---------------------------------------------------------------------------
 
 /** Physiological IBI bounds (ms). 300 ms ≈ 200 bpm, 1500 ms ≈ 40 bpm. */
-export const MIN_IBI_MS = 300
-export const MAX_IBI_MS = 1500
+const MIN_IBI_MS = 300
+const MAX_IBI_MS = 1500
 
 /** An IBI deviating more than this fraction from the running median is dropped. */
-export const IBI_OUTLIER_TOLERANCE = 0.25
+const IBI_OUTLIER_TOLERANCE = 0.25
 
 /** Sustained-capture targets for a trustworthy HRV estimate. */
-export const HRV_MIN_DURATION_SEC = 45
-export const HRV_MIN_CLEAN_BEAT_RATIO = 0.7
-export const HRV_MIN_CLEAN_BEATS = 30
+const HRV_MIN_DURATION_SEC = 45
+const HRV_MIN_CLEAN_BEAT_RATIO = 0.7
+const HRV_MIN_CLEAN_BEATS = 30
 
 /** Median of a numeric array (does not mutate the input). Empty -> NaN. */
 export function median(values: number[]): number {
@@ -499,8 +499,8 @@ export function assessReading(samples: number[], fps: number): HeartReadingAsses
 export type StressBand = 'low' | 'moderate' | 'high'
 
 /** Coarse absolute RMSSD cut-offs (ms) used when there is no personal history. */
-export const RMSSD_ABS_HIGH_STRESS = 20
-export const RMSSD_ABS_LOW_STRESS = 50
+const RMSSD_ABS_HIGH_STRESS = 20
+const RMSSD_ABS_LOW_STRESS = 50
 
 /**
  * Map an RMSSD to a coarse stress band.
