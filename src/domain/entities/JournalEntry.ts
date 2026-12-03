@@ -1,7 +1,7 @@
 import { uuidv7 } from 'uuidv7'
 
-export const JOURNAL_MIN_LENGTH = 1
-export const JOURNAL_MAX_LENGTH = 1000
+const JOURNAL_MIN_LENGTH = 1
+const JOURNAL_MAX_LENGTH = 1000
 
 export interface JournalEntry {
   id: string

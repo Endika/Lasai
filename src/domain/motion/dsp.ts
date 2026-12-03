@@ -20,12 +20,12 @@
  */
 
 /** Breathing search band, in Hz. 0.1 Hz = 6 br/min, 0.5 Hz = 30 br/min. */
-export const MIN_BREATH_HZ = 0.1
-export const MAX_BREATH_HZ = 0.5
+const MIN_BREATH_HZ = 0.1
+const MAX_BREATH_HZ = 0.5
 
 /** BCG heart search band, in Hz. 0.8 Hz ≈ 48 bpm, 2.5 Hz = 150 bpm. */
-export const MIN_BCG_HZ = 0.8
-export const MAX_BCG_HZ = 2.5
+const MIN_BCG_HZ = 0.8
+const MAX_BCG_HZ = 2.5
 
 /** Fixed working sample rate the 3-axis stream is resampled to. */
 export const TARGET_FPS = 50

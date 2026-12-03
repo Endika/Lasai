@@ -11,7 +11,7 @@ import type { MotionReading } from '@/domain/entities/MotionReading'
 
 const READING_QUALITIES = ['good', 'fair', 'poor'] as const
 
-export const CheckInSchema = z.object({
+const CheckInSchema = z.object({
   id: z.string().min(1),
   createdAt: z.string().min(1),
   answers: z.array(z.number().int().min(0).max(4)).length(10),
@@ -19,21 +19,21 @@ export const CheckInSchema = z.object({
   band: z.enum(STRESS_BANDS),
 })
 
-export const JournalEntrySchema = z.object({
+const JournalEntrySchema = z.object({
   id: z.string().min(1),
   createdAt: z.string().min(1),
   text: z.string().min(1).max(1000),
   checkInId: z.string().min(1).nullable().default(null),
 })
 
-export const CalmSessionSchema = z.object({
+const CalmSessionSchema = z.object({
   id: z.string().min(1),
   createdAt: z.string().min(1),
   pattern: z.enum(BREATHING_PATTERN_IDS),
   durationSec: z.number().int().min(1).max(CALM_SESSION_MAX_DURATION_SEC),
 })
 
-export const HeartReadingSchema = z.object({
+const HeartReadingSchema = z.object({
   id: z.string().min(1),
   createdAt: z.string().min(1),
   bpm: z.number().int().min(30).max(240),
@@ -42,7 +42,7 @@ export const HeartReadingSchema = z.object({
   quality: z.enum(READING_QUALITIES),
 })
 
-export const MotionReadingSchema = z.object({
+const MotionReadingSchema = z.object({
   id: z.string().min(1),
   createdAt: z.string().min(1),
   breathsPerMin: z.number().int().min(1).max(60),
@@ -102,4 +102,3 @@ function parseList<T>(value: unknown, schema: z.ZodType<T>): T[] {
 }
 
 // Re-exported so consumers don't reach across to the entity modules just for types.
-export type { CheckIn, JournalEntry, CalmSession, HeartReading, MotionReading }

@@ -1,7 +1,7 @@
 export const BREATHING_PATTERN_IDS = ['box', 'four-seven-eight'] as const
 export type BreathingPatternId = (typeof BREATHING_PATTERN_IDS)[number]
 
-export interface BreathingPhases {
+interface BreathingPhases {
   /** Seconds for each phase. A 0 means the phase is skipped. */
   inhale: number
   holdAfterInhale: number
