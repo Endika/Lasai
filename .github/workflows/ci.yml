@@ -18,3 +18,13 @@ jobs:
     uses: Endika/.github/.github/workflows/web-ci.yml@v1
     with:
       mutation-timeout: 160
+      mutation-include: |
+        ^src/.*\.ts$
+      mutation-exclude: |
+        ^src/shared/di/
+        ^src/presentation/i18n/
+        /I[A-Z][A-Za-z]+\.ts$
+        /Fake[A-Za-z]+\.ts$
+        /InMemory[A-Za-z]+\.ts$
+        ^src/infrastructure/ppg/CameraSignalSource\.ts$
+        /(breathAudio|useAmbientSound|useWakeLock|usePrefersReducedMotion)\.ts$
