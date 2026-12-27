@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.5](https://github.com/Endika/Lasai/compare/v0.14.4...v0.14.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep the focus inside the dialogs and give it back ([c8e6988](https://github.com/Endika/Lasai/commit/c8e6988c2b9a958aaae2f5c0b2de176bf28e912c))
+
 ## [0.14.4](https://github.com/Endika/Lasai/compare/v0.14.3...v0.14.4) (2026-12-01)
 
 
