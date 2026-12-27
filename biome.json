@@ -89,8 +89,6 @@
       },
       "a11y": {
         "useSemanticElements": "off",
-        "noStaticElementInteractions": "off",
-        "useKeyWithClickEvents": "off",
         "noSvgWithoutTitle": "off"
       }
     }
