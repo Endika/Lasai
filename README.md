@@ -64,10 +64,10 @@ npm run preview    # preview the production build
 Quality gates:
 
 ```bash
-npm run lint        # ESLint (zero warnings)
+npm run lint        # Biome (lint and format)
 npm run type:check  # TypeScript
 npm run test:run    # Vitest
-npm run format      # Prettier (write)
+npm run format      # Biome (write)
 ```
 
 Regenerate the PWA icons:
