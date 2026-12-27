@@ -225,30 +225,34 @@ export function HistoryPage() {
         </button>
       </div>
 
-      <Modal open={confirmDelete} onClose={closeDeleteModal} labelledBy="delete-title">
-        <div className="flex flex-col gap-4 pb-2">
-          <h2 id="delete-title" className="text-lg font-semibold text-ink">
-            {t('history.deleteConfirmTitle')}
-          </h2>
-          <p className="text-sm leading-relaxed text-ink-soft">{t('history.deleteConfirmBody')}</p>
-          {deleteFailed && (
-            <p
-              role="alert"
-              className="rounded-2xl bg-band-high-soft px-4 py-3 text-sm text-ink-soft"
-            >
-              {t('common.deleteFailed')}
+      {confirmDelete && (
+        <Modal onClose={closeDeleteModal} labelledBy="delete-title">
+          <div className="flex flex-col gap-4 pb-2">
+            <h2 id="delete-title" className="text-lg font-semibold text-ink">
+              {t('history.deleteConfirmTitle')}
+            </h2>
+            <p className="text-sm leading-relaxed text-ink-soft">
+              {t('history.deleteConfirmBody')}
             </p>
-          )}
-          <div className="flex flex-col gap-2">
-            <Button variant="soft" onClick={() => void deleteAll()} disabled={deleting}>
-              {t('history.deleteConfirm')}
-            </Button>
-            <Button variant="ghost" onClick={closeDeleteModal}>
-              {t('history.deleteCancel')}
-            </Button>
+            {deleteFailed && (
+              <p
+                role="alert"
+                className="rounded-2xl bg-band-high-soft px-4 py-3 text-sm text-ink-soft"
+              >
+                {t('common.deleteFailed')}
+              </p>
+            )}
+            <div className="flex flex-col gap-2">
+              <Button variant="soft" onClick={() => void deleteAll()} disabled={deleting}>
+                {t('history.deleteConfirm')}
+              </Button>
+              <Button variant="ghost" onClick={closeDeleteModal}>
+                {t('history.deleteCancel')}
+              </Button>
+            </div>
           </div>
-        </div>
-      </Modal>
+        </Modal>
+      )}
     </section>
   )
 }

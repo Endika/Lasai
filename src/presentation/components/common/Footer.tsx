@@ -22,14 +22,16 @@ export function Footer() {
         {t('app.name')} <span className="text-ink-faint/50">v{appVersion}</span>
       </div>
 
-      <Modal open={showPrivacy} onClose={() => setShowPrivacy(false)} labelledBy="privacy-title">
-        <div className="flex flex-col gap-3 pb-2">
-          <h2 id="privacy-title" className="text-lg font-semibold text-ink">
-            {t('privacy.title')}
-          </h2>
-          <p className="text-sm leading-relaxed text-ink-soft">{t('privacy.body')}</p>
-        </div>
-      </Modal>
+      {showPrivacy && (
+        <Modal onClose={() => setShowPrivacy(false)} labelledBy="privacy-title">
+          <div className="flex flex-col gap-3 pb-2">
+            <h2 id="privacy-title" className="text-lg font-semibold text-ink">
+              {t('privacy.title')}
+            </h2>
+            <p className="text-sm leading-relaxed text-ink-soft">{t('privacy.body')}</p>
+          </div>
+        </Modal>
+      )}
     </footer>
   )
 }
