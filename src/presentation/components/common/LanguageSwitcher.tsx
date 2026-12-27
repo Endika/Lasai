@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // Inline SVG flags — flag emoji don't render on Windows; regional letters lack support for sub-national flags.

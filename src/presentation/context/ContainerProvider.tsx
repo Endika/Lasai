@@ -15,7 +15,7 @@ export function ContainerProvider({
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
+// biome-ignore lint/style/useComponentExportOnlyModules: kept next to its provider
 export function useContainer(): Container {
   const c = useContext(Ctx)
   if (!c) throw new Error('useContainer must be used within ContainerProvider')
