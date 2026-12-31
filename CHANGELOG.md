@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.6](https://github.com/Endika/Lasai/compare/v0.14.5...v0.14.6) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump dev dependencies to clear security advisories ([0a1febd](https://github.com/Endika/Lasai/commit/0a1febddc1d50251cfe204519d5eabcd85f4d63d))
+
 ## [0.14.5](https://github.com/Endika/Lasai/compare/v0.14.4...v0.14.5) (2026-12-27)
 
 
